@@ -12,42 +12,36 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    const allowedChannel = process.env.REDEEM_CHANNEL_ID;
+  const token = interaction.options.getString("token");
 
-    if (interaction.channelId !== allowedChannel) {
-      return interaction.reply({
-        content: `❌ Use this command in <#${allowedChannel}>`,
-        ephemeral: true,
-      });
+  await interaction.deferReply({ ephemeral: true });
+
+  try {
+    const res = await fetch(`${process.env.API_URL}/redeem-token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-bot-secret": process.env.DISCORD_BOT_SECRET,
+      },
+      body: JSON.stringify({ token }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      return interaction.editReply(`❌ ${data.error || "Redeem failed"}`);
     }
 
-    const token = interaction.options.getString("token");
-
-    await interaction.deferReply({ ephemeral: true });
-
-    try {
-      const res = await fetch(`${process.env.API_URL}/redeem-token`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": process.env.API_SECRET,
-        },
-        body: JSON.stringify({ token }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        return interaction.editReply(`❌ ${data.error || "Redeem failed"}`);
-      }
-
-      return interaction.editReply(
-        `✅ **Redeemed Successfully!**\n🎁 Product ID: **${data.productId}**`
-      );
+    return interaction.editReply(
+      `✅ **Token Redeemed!**\n🎁 Product ID: **${data.productId}**`
+    );
 
     } catch (err) {
       console.error("Redeem error:", err);
-      return interaction.editReply("❌ Server error. Try again later.");
+      return interaction.reply({
+        content: "❌ Server error. Please try again later.",
+        ephemeral: true,
+      });
     }
   },
 };
