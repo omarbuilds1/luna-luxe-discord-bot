@@ -23,7 +23,10 @@ module.exports = {
           "x-bot-secret": process.env.DISCORD_BOT_SECRET,
           "x-discord-id": interaction.user.id
         },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({
+          token,
+          discordId: interaction.user.id
+        })
       });
 
       const data = await res.json();
