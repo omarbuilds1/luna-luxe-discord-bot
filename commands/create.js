@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const sendAdminLog = require("../utils/adminLog");
 
 const OWNER_IDS = process.env.OWNER_IDS.split(",");
 
@@ -51,6 +52,21 @@ module.exports = {
       await interaction.user.send({ embeds: [dmEmbed] });
 
       await interaction.editReply("✅ Token created and sent via DM.");
+
+      const embed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setTitle("🧾 Token Created")
+        .setDescription("A new purchase token has been generated.")
+        .addFields(
+          { name: "👤 Created By", value: `<@${interaction.user.id}>`, inline: true },
+          { name: "🆔 Roblox User ID", value: userId, inline: true },
+          { name: "📦 Product ID", value: productId, inline: true },
+          { name: "🔐 Token", value: `\`${data.token}\`` }
+        )
+        .setFooter({ text: "Luna Luxe Inc. ©" })
+        .setTimestamp();
+
+      await sendAdminLog(interaction.client, embed);
 
     } catch (err) {
       console.error(err);

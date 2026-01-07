@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const sendAdminLog = require("../utils/adminLog");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -20,6 +21,7 @@ module.exports = {
         headers: {
           "Content-Type": "application/json",
           "x-bot-secret": process.env.DISCORD_BOT_SECRET,
+          "x-discord-id": interaction.user.id
         },
         body: JSON.stringify({ token }),
       });
@@ -33,51 +35,99 @@ module.exports = {
         });
       }
 
-      // ✅ Create confirmation embed
-      const embed = new EmbedBuilder()
-        .setColor(0x5865F2) // Discord blurple
-        .setTitle("🧾 Purchase Confirmation")
+      const receiptEmbed = new EmbedBuilder()
+        .setColor(0x2B2D31) // Clean dark professional
+        .setTitle("🧾 Luna Luxe — Purchase Receipt")
         .setDescription(
-          "Thank you for your purchase from **Luna Luxe**.\n\n" +
-          "This message serves as your **official proof of purchase**."
+          "Thank you for your purchase from **Luna Luxe**.\n" +
+          "This receipt serves as your **official proof of purchase**."
         )
         .addFields(
           {
-            name: "👤 User ID",
+            name: "📄 Receipt Number",
+            value: `\`${data.receiptNumber}\``,
+          },
+          {
+            name: "👤 Discord User",
+            value: `<@${interaction.user.id}>`,
+            inline: true,
+          },
+          {
+            name: "🎮 Roblox User ID",
             value: data.userId,
             inline: true,
           },
           {
             name: "📦 Product ID",
             value: data.productId,
-            inline: true,
           },
           {
-            name: "🔑 Token",
-            value: `\`${token}\``,
+            name: "🕒 Redeemed On",
+            value: `<t:${Math.floor(data.redeemedAt / 1000)}:F>`,
           },
+          {
+            name: "🔐 Verification Status",
+            value: "✅ Verified & Recorded in Luna Luxe Systems",
+          }
+        )
+        .setFooter({
+          text: "Luna Luxe Inc. ©️ — All rights reserved",
+        })
+        .setTimestamp();
+
+      try {
+        await interaction.user.send({ embeds: [receiptEmbed] });
+      } catch (err) {
+        console.warn("⚠️ Could not DM user receipt:", err);
+      }
+
+      /* ───────────── USER DM EMBED ───────────── */
+
+      const userEmbed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setTitle("🧾 Purchase Confirmation")
+        .setDescription(
+          "Thank you for your purchase from **Luna Luxe**.\n\n" +
+          "This message serves as your **official proof of purchase**."
+        )
+        .addFields(
+          { name: "👤 User ID", value: data.userId, inline: true },
+          { name: "📦 Product ID", value: data.productId, inline: true },
+          { name: "🔑 Token", value: `\`${token}\`` },
           {
             name: "🕒 Redeemed At",
             value: `<t:${Math.floor(Date.now() / 1000)}:F>`,
           },
-          {
-            name: "🔐 Verification Status",
-            value: "✅ Verified & Recorded",
-          }
+          { name: "🔐 Verification Status", value: "✅ Verified & Recorded" }
         )
-        .setFooter({
-          text: "Luna Luxe Inc. ©️",
-        })
+        .setFooter({ text: "Luna Luxe Inc. ©️" })
         .setTimestamp();
 
-      // 📨 Attempt DM
+      // Attempt DM
       try {
-        await interaction.user.send({ embeds: [embed] });
-      } catch (dmError) {
-        console.warn("DM failed:", dmError);
+        await interaction.user.send({ embeds: [userEmbed] });
+      } catch {
+        console.warn("Could not DM user");
       }
 
-      // ✅ Ephemeral confirmation
+      /* ───────────── ADMIN LOG EMBED ───────────── */
+
+      const adminEmbed = new EmbedBuilder()
+        .setColor(0x2ECC71)
+        .setTitle("✅ Token Redeemed")
+        .setDescription("A purchase token has been successfully redeemed.")
+        .addFields(
+          { name: "👤 Redeemed By", value: `<@${interaction.user.id}>`, inline: true },
+          { name: "📦 Product ID", value: data.productId, inline: true },
+          { name: "🔐 Token", value: `\`${token}\`` }
+        )
+        .setFooter({ text: "Luna Luxe Inc. ©" })
+        .setTimestamp();
+
+      await sendAdminLog(interaction.client, adminEmbed);
+
+      /* ───────────── FINAL RESPONSE ───────────── */
+
       return interaction.reply({
         content:
           "✅ **Token redeemed successfully!**\n" +
