@@ -31,7 +31,11 @@ module.exports = {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${process.env.API_SECRET}`,
         },
-        body: JSON.stringify({ userId, productId }),
+        body: JSON.stringify({
+          userId,
+          productId,
+          discordId: interaction.user.id,
+        }),
       });
 
       const data = await res.json();
