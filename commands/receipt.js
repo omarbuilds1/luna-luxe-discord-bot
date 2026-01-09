@@ -33,7 +33,7 @@ module.exports = {
       }
 
       // 🔐 Ownership check
-      if (data.userId !== interaction.user.id) {
+      if (data.discordId !== interaction.user.id) {
         return interaction.editReply("❌ You are not allowed to view this receipt.");
       }
 
