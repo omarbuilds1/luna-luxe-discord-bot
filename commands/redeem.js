@@ -110,6 +110,19 @@ module.exports = {
         console.warn("Could not DM user");
       }
 
+      const ownerIds = process.env.OWNER_IDS.split(",");
+
+      for (const ownerId of ownerIds) {
+        const owner = await interaction.client.users.fetch(ownerId);
+        await owner.send(
+          `🛡️ **Token Redeemed**\n\n` +
+          `👤 Discord: ${interaction.user.tag}\n` +
+          `📦 Product: ${data.productId}\n` +
+          `🧾 Receipt: ${data.receiptNumber}`
+        );
+      }
+
+
       /* ───────────── ADMIN LOG EMBED ───────────── */
 
       const adminEmbed = new EmbedBuilder()
