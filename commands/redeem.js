@@ -11,8 +11,10 @@ module.exports = {
         .setDescription("Your purchase token")
         .setRequired(true)
     ),
-
+    
   async execute(interaction) {
+    await interaction.deferReply({ ephemeral: true });
+
     const token = interaction.options.getString("token");
 
     try {
@@ -21,15 +23,17 @@ module.exports = {
         headers: {
           "Content-Type": "application/json",
           "x-bot-secret": process.env.DISCORD_BOT_SECRET,
-          "x-discord-id": interaction.user.id,
         },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({
+          token,
+          discordId: interaction.user.id,
+        }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        return interaction.reply({
+        return interaction.editReply({
           content: `❌ ${data.error || "Redeem failed"}`,
           ephemeral: true,
         });
@@ -141,16 +145,15 @@ module.exports = {
 
       /* ───────────── FINAL RESPONSE ───────────── */
 
-      return interaction.reply({
+      await interaction.editReply({
         content:
           "✅ **Token redeemed successfully!**\n" +
           "📨 A purchase confirmation has been sent to your DMs.",
-        ephemeral: true,
       });
 
     } catch (err) {
       console.error("Redeem error:", err);
-      return interaction.reply({
+      return interaction.editReply({
         content: "❌ Server error. Please try again later.",
         ephemeral: true,
       });
