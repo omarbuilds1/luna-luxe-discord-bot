@@ -23,10 +23,10 @@ module.exports = {
         headers: {
           "Content-Type": "application/json",
           "x-bot-secret": process.env.DISCORD_BOT_SECRET,
+          "x-discord-id": interaction.user.id,
         },
         body: JSON.stringify({
-          token,
-          discordId: interaction.user.id,
+          token: token
         }),
       });
 
