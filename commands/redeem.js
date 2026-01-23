@@ -147,8 +147,9 @@ module.exports = {
 
       await interaction.editReply({
         content:
-          "✅ **Token redeemed successfully!**\n" +
-          "📨 A purchase confirmation has been sent to your DMs.",
+          "✅ | **Token redeemed successfully!**\n" +
+          "📨 | A purchase confirmation has been sent to your DMs." +
+          "✨ | Consider leaving a review about your experience!!!",
       });
 
     } catch (err) {
